@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package hashtrip.sync;
+
+enum BlastTierProto {
+  BLAST_TIER_AUTO_REVOKE = 0;
+  BLAST_TIER_QUARANTINE = 1;
+}
+
+message SyncRecordProto {
+  string secret_id = 1;
+  uint32 pepper_version = 2;
+  string digest_hex = 3;
+  BlastTierProto blast_tier = 4;
+  uint64 secret_len = 5;
+  optional uint64 expires_at = 6;
+}
+
+message SyncBatchRequest {
+  string tenant_id = 1;
+  uint64 batch_seq = 2;
+  repeated SyncRecordProto records = 3;
+}
+
+message SyncBatchAck {
+  uint64 batch_seq = 2;
+  bool accepted = 1;
+  string message = 3;
+}
+
+service EdgeSyncService {
+  rpc StreamSyncBatches (stream SyncBatchRequest) returns (SyncBatchAck);
+}
