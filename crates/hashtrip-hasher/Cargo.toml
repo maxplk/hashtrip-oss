@@ -1,0 +1,13 @@
+[package]
+name = "hashtrip-hasher"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]
+hashtrip-core = { path = "../hashtrip-core" }
+ring = "0.17"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tokio = { version = "1.42", features = ["sync", "time", "macros", "rt-multi-thread"] }
+zeroize = { version = "1.8", features = ["derive"] }
