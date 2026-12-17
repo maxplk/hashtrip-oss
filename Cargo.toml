@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/hashtrip-wasm",
     "crates/hashtrip-revoker",
     "crates/hashtrip-core",
     "crates/hashtrip-hasher",
