@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/hashtrip-core",
     "crates/hashtrip-hasher",
+    "crates/hashtrip-edge",
 ]
 
 [workspace.package]
