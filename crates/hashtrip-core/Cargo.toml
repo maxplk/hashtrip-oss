@@ -1,0 +1,16 @@
+[package]
+name = "hashtrip-core"
+version.workspace = true
+edition.workspace = true
+license = "AGPL-3.0-only"
+
+[dependencies]
+base64 = "0.22"
+dashmap = "6.1"
+ring = "0.17"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tokio = { version = "1.42", features = ["sync", "time"] }
+urlencoding = "2.1"
+zeroize = { version = "1.8", features = ["derive"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
