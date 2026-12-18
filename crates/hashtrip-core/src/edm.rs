@@ -8,6 +8,72 @@ use ring::hmac;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+/// Maximum bytes scanned per decoded/normalized variant to bound CPU work.
+pub const MAX_DECODED_VARIANT_BYTES: usize = 16 * 1024;
+
+/// Fast structural pre-filter signature for a candidate window or span.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct SpanSignature {
+    has_digit: bool,
+    has_upper: bool,
+    has_lower: bool,
+    has_symbol: bool,
+}
+
+impl SpanSignature {
+    #[inline]
+    fn from_bytes(bytes: &[u8]) -> Self {
+        let mut sig = Self {
+            has_digit: false,
+            has_upper: false,
+            has_lower: false,
+            has_symbol: false,
+        };
+        for &b in bytes {
+            if b.is_ascii_digit() {
+                sig.has_digit = true;
+            } else if b.is_ascii_uppercase() {
+                sig.has_upper = true;
+            } else if b.is_ascii_lowercase() {
+                sig.has_lower = true;
+            } else if !b.is_ascii_whitespace() {
+                sig.has_symbol = true;
+            }
+        }
+        sig
+    }
+
+    /// Returns true if the span has at least 2 distinct character classes
+    /// (filtering out pure lowercase/uppercase prose words).
+    #[inline]
+    fn is_secret_like(&self) -> bool {
+        let classes = (self.has_digit as u8)
+            + (self.has_upper as u8)
+            + (self.has_lower as u8)
+            + (self.has_symbol as u8);
+        classes >= 2
+    }
+}
+
+/// Extracts contiguous non-whitespace spans from `data`.
+fn non_whitespace_spans(data: &[u8]) -> Vec<&[u8]> {
+    let mut spans = Vec::new();
+    let mut start: Option<usize> = None;
+    for (i, &b) in data.iter().enumerate() {
+        if b.is_ascii_whitespace() {
+            if let Some(s) = start.take() {
+                spans.push(&data[s..i]);
+            }
+        } else if start.is_none() {
+            start = Some(i);
+        }
+    }
+    if let Some(s) = start {
+        spans.push(&data[s..]);
+    }
+    spans
+}
+
 /// Composite key in the lock-free EDM store supporting simultaneous pepper versions.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DigestKey {
@@ -122,9 +188,22 @@ impl EdmEngine {
     pub fn scan(&self, payload: &[u8], now_unix_secs: u64) -> Vec<RedactedAuditEvent> {
         let normalized = normalize_payload(payload);
         let mut events = Vec::new();
+        let mut checked_windows: HashSet<(PepperVersion, usize, u64)> = HashSet::new();
 
         // 1. Exact Data Match (EDM) across all active pepper versions and length buckets
         for variant in &normalized.variants {
+            let capped_variant = if variant.len() > MAX_DECODED_VARIANT_BYTES {
+                &variant[..MAX_DECODED_VARIANT_BYTES]
+            } else {
+                variant.as_slice()
+            };
+
+            let spans: Vec<&[u8]> = if capped_variant.len() > 512 {
+                non_whitespace_spans(capped_variant)
+            } else {
+                vec![capped_variant]
+            };
+
             for pepper_entry in self.peppers.iter() {
                 let version = *pepper_entry.key();
                 let key = pepper_entry.value();
@@ -133,32 +212,49 @@ impl EdmEngine {
                     None => continue,
                 };
 
-                for &len in &lengths {
-                    if variant.len() < len {
+                for &span in &spans {
+                    if !SpanSignature::from_bytes(span).is_secret_like() {
                         continue;
                     }
-                    // Sliding window over variant bytes for exact match
-                    for window in variant.windows(len) {
-                        let tag = hmac::sign(key, window);
-                        let mut digest = [0u8; 32];
-                        digest.copy_from_slice(tag.as_ref());
+                    for &len in &lengths {
+                        if span.len() < len {
+                            continue;
+                        }
+                        // Sliding window over span bytes for exact match
+                        for window in span.windows(len) {
+                            let sig = SpanSignature::from_bytes(window);
+                            if !sig.is_secret_like() {
+                                continue;
+                            }
+                            let fast_tag = fast_window_hash(window);
+                            if !checked_windows.insert((version, len, fast_tag)) {
+                                continue;
+                            }
 
-                        let digest_key = DigestKey {
-                            pepper_version: version,
-                            digest,
-                        };
-                        if let Some(meta) = self.index.get(&digest_key) {
-                            if !meta.is_expired(now_unix_secs) {
-                                let event = RedactedAuditEvent {
-                                    secret_id: meta.secret_id.clone(),
-                                    pepper_version: version,
-                                    blast_tier: meta.blast_tier,
-                                    byte_offset: 0,
-                                    masked_hint: format_masked_hint(window),
-                                    detection_kind: DetectionKind::ExactVaultMatch,
-                                };
-                                if !events.iter().any(|e: &RedactedAuditEvent| e.secret_id == event.secret_id) {
-                                    events.push(event);
+                            let tag = hmac::sign(key, window);
+                            let mut digest = [0u8; 32];
+                            digest.copy_from_slice(tag.as_ref());
+
+                            let digest_key = DigestKey {
+                                pepper_version: version,
+                                digest,
+                            };
+                            if let Some(meta) = self.index.get(&digest_key) {
+                                if !meta.is_expired(now_unix_secs) {
+                                    let event = RedactedAuditEvent {
+                                        secret_id: meta.secret_id.clone(),
+                                        pepper_version: version,
+                                        blast_tier: meta.blast_tier,
+                                        byte_offset: 0,
+                                        masked_hint: format_masked_hint(window),
+                                        detection_kind: DetectionKind::ExactVaultMatch,
+                                    };
+                                    if !events
+                                        .iter()
+                                        .any(|e: &RedactedAuditEvent| e.secret_id == event.secret_id)
+                                    {
+                                        events.push(event);
+                                    }
                                 }
                             }
                         }
@@ -218,6 +314,16 @@ impl Default for EdmEngine {
     fn default() -> Self {
         Self::new()
     }
+}
+
+#[inline]
+fn fast_window_hash(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        hash ^= b as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
 }
 
 fn shannon_entropy(data: &[u8]) -> f64 {
