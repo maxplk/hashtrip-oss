@@ -60,7 +60,10 @@ impl<T: SyncStreamTransport> EdgeGrpcStreamer<T> {
         })
     }
 
-    pub async fn stream_sync(&self, records: Vec<SecretSyncRecord>) -> Result<SyncAck, GrpcSyncError> {
+    pub async fn stream_sync(
+        &self,
+        records: Vec<SecretSyncRecord>,
+    ) -> Result<SyncAck, GrpcSyncError> {
         if self.batch_size == 0 {
             return Err(GrpcSyncError::ZeroBatchSize);
         }
@@ -104,7 +107,11 @@ pub mod tonic_wire {
     }
 
     impl TonicEdgeClient {
-        pub fn new(endpoint: String, tls_ca_cert: Option<Vec<u8>>, domain_name: Option<String>) -> Self {
+        pub fn new(
+            endpoint: String,
+            tls_ca_cert: Option<Vec<u8>>,
+            domain_name: Option<String>,
+        ) -> Self {
             Self {
                 endpoint,
                 tls_ca_cert,
@@ -112,7 +119,10 @@ pub mod tonic_wire {
             }
         }
 
-        async fn connect(&self) -> Result<pb::edge_sync_service_client::EdgeSyncServiceClient<Channel>, GrpcSyncError> {
+        async fn connect(
+            &self,
+        ) -> Result<pb::edge_sync_service_client::EdgeSyncServiceClient<Channel>, GrpcSyncError>
+        {
             let mut channel_endpoint = Channel::from_shared(self.endpoint.clone())
                 .map_err(|e| GrpcSyncError::Transport(e.to_string()))?;
 
@@ -132,7 +142,9 @@ pub mod tonic_wire {
                 .await
                 .map_err(|e| GrpcSyncError::Transport(e.to_string()))?;
 
-            Ok(pb::edge_sync_service_client::EdgeSyncServiceClient::new(channel))
+            Ok(pb::edge_sync_service_client::EdgeSyncServiceClient::new(
+                channel,
+            ))
         }
     }
 
@@ -142,17 +154,25 @@ pub mod tonic_wire {
             let mut client = self.connect().await?;
 
             let requests = batches.into_iter().map(|b| {
-                let pb_records = b.records.into_iter().map(|r| pb::SyncRecordProto {
-                    secret_id: r.secret_id,
-                    pepper_version: r.pepper_version as u32,
-                    digest_hex: r.digest_hex,
-                    blast_tier: match r.blast_tier {
-                        BlastRadiusTier::AutoRevoke => pb::BlastTierProto::BlastTierAutoRevoke.into(),
-                        BlastRadiusTier::Quarantine => pb::BlastTierProto::BlastTierQuarantine.into(),
-                    },
-                    secret_len: r.secret_len as u64,
-                    expires_at: r.expires_at,
-                }).collect();
+                let pb_records = b
+                    .records
+                    .into_iter()
+                    .map(|r| pb::SyncRecordProto {
+                        secret_id: r.secret_id,
+                        pepper_version: r.pepper_version as u32,
+                        digest_hex: r.digest_hex,
+                        blast_tier: match r.blast_tier {
+                            BlastRadiusTier::AutoRevoke => {
+                                pb::BlastTierProto::BlastTierAutoRevoke.into()
+                            }
+                            BlastRadiusTier::Quarantine => {
+                                pb::BlastTierProto::BlastTierQuarantine.into()
+                            }
+                        },
+                        secret_len: r.secret_len as u64,
+                        expires_at: r.expires_at,
+                    })
+                    .collect();
 
                 pb::SyncBatchRequest {
                     tenant_id: b.tenant_id,

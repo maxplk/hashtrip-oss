@@ -46,7 +46,11 @@ impl EdgeConfig {
         RoutePolicy {
             route_prefix: path.to_string(),
             fail_closed: self.default_fail_closed,
-            scan_timeout_ms: if self.default_scan_timeout_ms == 0 { 15 } else { self.default_scan_timeout_ms },
+            scan_timeout_ms: if self.default_scan_timeout_ms == 0 {
+                15
+            } else {
+                self.default_scan_timeout_ms
+            },
         }
     }
 }

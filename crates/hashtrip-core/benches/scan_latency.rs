@@ -6,19 +6,16 @@ use hashtrip_core::types::{BlastRadiusTier, SecretMeta};
 
 fn bench_normalization(c: &mut Criterion) {
     let clean_payload = b"Hello world, this is a standard prompt payload for benchmarking normalization throughput and efficiency.".repeat(100);
-    let obfuscated = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &clean_payload);
+    let obfuscated =
+        base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &clean_payload);
     let obfuscated_bytes = obfuscated.as_bytes();
 
     c.bench_function("normalize_clean_10kb", |b| {
-        b.iter(|| {
-            black_box(normalize_payload(black_box(&clean_payload)))
-        })
+        b.iter(|| black_box(normalize_payload(black_box(&clean_payload))))
     });
 
     c.bench_function("normalize_obfuscated_base64", |b| {
-        b.iter(|| {
-            black_box(normalize_payload(black_box(obfuscated_bytes)))
-        })
+        b.iter(|| black_box(normalize_payload(black_box(obfuscated_bytes))))
     });
 }
 
@@ -43,22 +40,19 @@ fn bench_edm_scan(c: &mut Criterion) {
         }
     }
 
-    let clean_prompt = b"This is a 10kb clean evaluation prompt without any secrets whatsoever. ".repeat(150);
+    let clean_prompt =
+        b"This is a 10kb clean evaluation prompt without any secrets whatsoever. ".repeat(150);
     let mut leak_prompt = clean_prompt.clone();
     leak_prompt.extend_from_slice(b" secret is ");
     leak_prompt.extend_from_slice(&[b'x'; 32]);
     leak_prompt.extend_from_slice(b" end.");
 
     c.bench_function("edm_scan_clean_10kb", |b| {
-        b.iter(|| {
-            black_box(engine.scan(black_box(&clean_prompt), 1000))
-        })
+        b.iter(|| black_box(engine.scan(black_box(&clean_prompt), 1000)))
     });
 
     c.bench_function("edm_scan_leak_10kb", |b| {
-        b.iter(|| {
-            black_box(engine.scan(black_box(&leak_prompt), 1000))
-        })
+        b.iter(|| black_box(engine.scan(black_box(&leak_prompt), 1000)))
     });
 }
 

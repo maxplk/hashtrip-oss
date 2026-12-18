@@ -122,8 +122,8 @@ async fn stream_scan_handler(
 mod tests {
     use super::*;
     use axum::http::Request;
-    use http_body_util::BodyExt;
     use hashtrip_core::types::{BlastRadiusTier, SecretMeta};
+    use http_body_util::BodyExt;
     use tower::ServiceExt;
 
     #[tokio::test]
@@ -155,7 +155,10 @@ mod tests {
         let app = build_router(state);
 
         // Test healthz
-        let req = Request::builder().uri("/healthz").body(axum::body::Body::empty()).unwrap();
+        let req = Request::builder()
+            .uri("/healthz")
+            .body(axum::body::Body::empty())
+            .unwrap();
         let res = app.clone().oneshot(req).await.unwrap();
         assert_eq!(res.status(), StatusCode::OK);
 

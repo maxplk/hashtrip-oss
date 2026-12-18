@@ -20,6 +20,10 @@ mod tests {
     fn tests_wasm_json_wrapper() {
         let json_res = scan_preflight_json("Here is ghp_abcdef1234567890xyz token");
         assert!(json_res.contains("ghp_"));
-        assert!(json_res.contains("gh****yz") || json_res.contains("mask") || json_res.contains("masked_hint"));
+        assert!(
+            json_res.contains("gh****yz")
+                || json_res.contains("mask")
+                || json_res.contains("masked_hint")
+        );
     }
 }

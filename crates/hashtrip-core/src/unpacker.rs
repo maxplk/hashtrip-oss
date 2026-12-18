@@ -43,9 +43,13 @@ pub struct UnpackedContent {
 }
 
 /// Unpacks a ZIP archive in memory under strict bomb limits, returning extracted file byte slices.
-pub fn unpack_zip_in_memory(archive_bytes: &[u8], limits: UnpackLimits) -> Result<UnpackedContent, UnpackError> {
+pub fn unpack_zip_in_memory(
+    archive_bytes: &[u8],
+    limits: UnpackLimits,
+) -> Result<UnpackedContent, UnpackError> {
     let cursor = std::io::Cursor::new(archive_bytes);
-    let mut archive = ZipArchive::new(cursor).map_err(|e| UnpackError::InvalidInput(e.to_string()))?;
+    let mut archive =
+        ZipArchive::new(cursor).map_err(|e| UnpackError::InvalidInput(e.to_string()))?;
 
     if archive.len() > limits.max_entries {
         return Err(UnpackError::TooManyEntries(archive.len()));
@@ -84,9 +88,13 @@ pub fn unpack_zip_in_memory(archive_bytes: &[u8], limits: UnpackLimits) -> Resul
 
         total_bytes = total_bytes
             .checked_add(buf.len())
-            .ok_or(UnpackError::TotalSizeExceeded(limits.max_total_unpacked_bytes))?;
+            .ok_or(UnpackError::TotalSizeExceeded(
+                limits.max_total_unpacked_bytes,
+            ))?;
         if total_bytes > limits.max_total_unpacked_bytes {
-            return Err(UnpackError::TotalSizeExceeded(limits.max_total_unpacked_bytes));
+            return Err(UnpackError::TotalSizeExceeded(
+                limits.max_total_unpacked_bytes,
+            ));
         }
 
         segments.push(buf);

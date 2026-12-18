@@ -94,7 +94,9 @@ mod tests {
         );
 
         let mut buf = RollingWindowBuffer::new(64);
-        assert!(buf.push_and_scan(b"data: {\"token\":\"sk_li", &engine, 1000).is_empty());
+        assert!(buf
+            .push_and_scan(b"data: {\"token\":\"sk_li", &engine, 1000)
+            .is_empty());
         assert!(buf.push_and_scan(b"ve_987654", &engine, 1000).is_empty());
         let events = buf.push_and_scan(b"3210abcdef\"}\n\n", &engine, 1000);
         assert_eq!(events.len(), 1);

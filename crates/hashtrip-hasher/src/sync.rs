@@ -43,7 +43,8 @@ impl VpcHasher {
     }
 
     pub fn rotate_pepper(&mut self, new_version: PepperVersion, new_pepper: &[u8]) {
-        self.peppers.insert(new_version, Zeroizing::new(new_pepper.to_vec()));
+        self.peppers
+            .insert(new_version, Zeroizing::new(new_pepper.to_vec()));
         self.current_version = new_version;
     }
 
@@ -51,8 +52,15 @@ impl VpcHasher {
         self.current_version
     }
 
-    pub fn compute_hmac(&self, version: PepperVersion, secret: &[u8]) -> Result<Vec<u8>, HasherError> {
-        let pepper = self.peppers.get(&version).ok_or(HasherError::PepperNotFound(version))?;
+    pub fn compute_hmac(
+        &self,
+        version: PepperVersion,
+        secret: &[u8],
+    ) -> Result<Vec<u8>, HasherError> {
+        let pepper = self
+            .peppers
+            .get(&version)
+            .ok_or(HasherError::PepperNotFound(version))?;
         let key = hmac::Key::new(hmac::HMAC_SHA256, pepper.as_slice());
         let tag = hmac::sign(&key, secret);
         Ok(tag.as_ref().to_vec())

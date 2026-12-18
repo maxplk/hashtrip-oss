@@ -49,7 +49,9 @@ pub fn normalize_payload(input: &[u8]) -> NormalizedVariants {
         frontier = next_frontier;
     }
 
-    NormalizedVariants { variants: candidates }
+    NormalizedVariants {
+        variants: candidates,
+    }
 }
 
 fn push_unique(target: &mut Vec<Vec<u8>>, candidate: Vec<u8>) -> bool {

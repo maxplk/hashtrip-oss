@@ -58,7 +58,8 @@ pub fn parse_dotenv_str(content: &str) -> Result<Vec<RawVaultSecret>, SourceErro
 
         let mut val = parts[1].trim();
 
-        if ((val.starts_with('"') && val.ends_with('"')) || (val.starts_with('\'') && val.ends_with('\'')))
+        if ((val.starts_with('"') && val.ends_with('"'))
+            || (val.starts_with('\'') && val.ends_with('\'')))
             && val.len() >= 2
         {
             val = &val[1..val.len() - 1];
@@ -69,7 +70,10 @@ pub fn parse_dotenv_str(content: &str) -> Result<Vec<RawVaultSecret>, SourceErro
             continue;
         }
 
-        let blast_tier = if key.to_uppercase().contains("PROD") || key.to_uppercase().contains("CRITICAL") || key.to_uppercase().contains("MASTER") {
+        let blast_tier = if key.to_uppercase().contains("PROD")
+            || key.to_uppercase().contains("CRITICAL")
+            || key.to_uppercase().contains("MASTER")
+        {
             BlastRadiusTier::Quarantine
         } else {
             BlastRadiusTier::AutoRevoke

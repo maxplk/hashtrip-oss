@@ -64,7 +64,10 @@ impl PreflightScanner {
                                 masked_hint: format_masked_hint(token),
                                 detection_reason: format!("Prefix heuristic: {}", prefix),
                             };
-                            if !findings.iter().any(|f: &PreflightFinding| f.byte_offset == i) {
+                            if !findings
+                                .iter()
+                                .any(|f: &PreflightFinding| f.byte_offset == i)
+                            {
                                 findings.push(finding);
                             }
                         }
@@ -89,9 +92,15 @@ impl PreflightScanner {
                         let finding = PreflightFinding {
                             byte_offset: start,
                             masked_hint: format_masked_hint(token),
-                            detection_reason: format!("High-entropy token (entropy: {:.2})", entropy),
+                            detection_reason: format!(
+                                "High-entropy token (entropy: {:.2})",
+                                entropy
+                            ),
                         };
-                        if !findings.iter().any(|f: &PreflightFinding| f.byte_offset == start) {
+                        if !findings
+                            .iter()
+                            .any(|f: &PreflightFinding| f.byte_offset == start)
+                        {
                             findings.push(finding);
                         }
                     }
@@ -161,7 +170,9 @@ mod tests {
         let payload = "token=4Jv9xK2mQ8wZ1yL5n3p7sR6tB0vF4dH2j";
         let findings = scanner.scan(payload);
         assert!(!findings.is_empty());
-        assert!(findings.iter().any(|f| f.detection_reason.contains("High-entropy")));
+        assert!(findings
+            .iter()
+            .any(|f| f.detection_reason.contains("High-entropy")));
     }
 
     #[test]

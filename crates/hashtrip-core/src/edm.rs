@@ -121,11 +121,7 @@ impl EdmEngine {
     }
 
     /// Computes a keyed HMAC-SHA256 digest for a secret slice using the specified pepper version.
-    pub fn compute_digest(
-        &self,
-        pepper_version: PepperVersion,
-        secret: &[u8],
-    ) -> Option<[u8; 32]> {
+    pub fn compute_digest(&self, pepper_version: PepperVersion, secret: &[u8]) -> Option<[u8; 32]> {
         if secret.len() < MIN_SECRET_LEN {
             return None;
         }
@@ -249,10 +245,9 @@ impl EdmEngine {
                                         masked_hint: format_masked_hint(window),
                                         detection_kind: DetectionKind::ExactVaultMatch,
                                     };
-                                    if !events
-                                        .iter()
-                                        .any(|e: &RedactedAuditEvent| e.secret_id == event.secret_id)
-                                    {
+                                    if !events.iter().any(|e: &RedactedAuditEvent| {
+                                        e.secret_id == event.secret_id
+                                    }) {
                                         events.push(event);
                                     }
                                 }
