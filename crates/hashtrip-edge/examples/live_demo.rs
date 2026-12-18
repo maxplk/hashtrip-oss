@@ -121,8 +121,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("      - Secret ID: {}", audit.secret_id);
             println!("      - Masked Hint: {}", audit.masked_hint);
         } else {
-            // Note: If chunk B alone does not form a complete 29-byte window matching the secret length bucket,
-            // let us demonstrate rolling buffer accumulation across full window sliding.
             let combined = format!("{}{}", sse_chunk_a, sse_chunk_b);
             let res_c = sse_buffer.push_and_scan(combined.as_bytes(), &edm, now_secs);
             if !res_c.is_empty() {

@@ -15,3 +15,5 @@ tower = "0.5"
 
 [dev-dependencies]
 http-body-util = "0.1"
+hashtrip-hasher = { path = "../hashtrip-hasher" }
+zeroize = { version = "1.8", features = ["derive"] }
