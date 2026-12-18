@@ -235,4 +235,3 @@ mod tests {
         assert_eq!(v_other["model"], "gpt-4");
     }
 }
-

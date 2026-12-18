@@ -229,7 +229,6 @@ async fn forward_to_upstream(
     let body = Bytes::from(rewritten_bytes);
 
     let (method, path_and_query) = if let Some((m, u)) = override_req {
-
         (
             m,
             u.path_and_query()

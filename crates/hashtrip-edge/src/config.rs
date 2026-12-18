@@ -46,7 +46,12 @@ impl EdgeConfig {
     pub fn from_env() -> Self {
         let fail_closed = std::env::var("HASHTRIP_FAIL_CLOSED")
             .ok()
-            .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+            .map(|v| {
+                matches!(
+                    v.trim().to_ascii_lowercase().as_str(),
+                    "1" | "true" | "yes" | "on"
+                )
+            })
             .unwrap_or(true);
 
         let timeout_ms = std::env::var("HASHTRIP_SCAN_TIMEOUT_MS")
