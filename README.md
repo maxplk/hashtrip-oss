@@ -1,3 +1,15 @@
+# HashTrip Edge & Gateway
+
+## Auto-Model Fallback
+
+HashTrip Edge supports an optional environment variable `HASHTRIP_AUTO_MODEL_FALLBACK` (defaulting to `gemini/gemini-3.5-flash-lite`). When configured, incoming requests with `"model": "auto"` (case-insensitive) on chat/completions endpoints are transparently rewritten to the fallback model before being forwarded upstream.
+
+### Security Invariants & Ordering
+- **Strict Pre-Rewrite Scanning**: EDM secret scanning (`scan_with_timeout`) and fail-closed security policies always run strictly *before* any model rewriting or upstream proxying takes place.
+- **Fail-Closed Protection**: If a secret leak or timeout occurs, the request is immediately rejected with `403 Forbidden` prior to any upstream interaction or logging.
+
+---
+
 # HashTrip OSS: Zero-Knowledge Secret Protection & EDM Gateway
 
 HashTrip OSS is a high-performance, zero-knowledge security engine written in Rust designed to prevent accidental secret leakage in LLM prompts, chat applications, file uploads, and streaming AI gateway responses.
