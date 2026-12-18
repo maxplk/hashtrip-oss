@@ -216,7 +216,7 @@ mod tests {
         let res2 = app.oneshot(req2).await.unwrap();
         assert_eq!(res2.status(), StatusCode::FORBIDDEN);
     }
-}
+
     #[test]
     fn test_rewrite_auto_model() {
         let payload = b"{\"model\":\"auto\",\"messages\":[]}";
@@ -234,4 +234,5 @@ mod tests {
         let v_other: serde_json::Value = serde_json::from_slice(&rewritten_other).unwrap();
         assert_eq!(v_other["model"], "gpt-4");
     }
+}
 
