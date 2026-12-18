@@ -1,6 +1,5 @@
 [advisories]
 unmaintained = "all"
-ignore = []
 
 [licenses]
 allow = [
@@ -15,5 +14,4 @@ allow = [
 wildcards = "allow"
 
 [sources]
-allow-git = ["https://github.com/maxplk/hashtrip-oss.git"]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
