@@ -40,3 +40,7 @@ cargo bench -p hashtrip-core --bench scan_latency -- --quick
 ## License
 
 Dual-licensed under Apache-2.0 (`hashtrip-hasher`) and AGPL-3.0-only (`hashtrip-core`, `hashtrip-edge`, `hashtrip-wasm`).
+
+## Security
+
+- [Security Overview](docs/SECURITY_OVERVIEW.md) — zero-knowledge trust boundary, sub-100 µs EDM scan benchmarks, blast-radius safety, and open-core supply-chain governance.
