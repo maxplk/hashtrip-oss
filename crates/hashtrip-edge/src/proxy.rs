@@ -118,6 +118,22 @@ async fn stream_scan_handler(
     }
 }
 
+pub fn rewrite_auto_model(body_bytes: &[u8], fallback_model: &str) -> Vec<u8> {
+    if let Ok(mut v) = serde_json::from_slice::<serde_json::Value>(body_bytes) {
+        if let Some(model_val) = v.get("model") {
+            if let Some(s) = model_val.as_str() {
+                if s.eq_ignore_ascii_case("auto") {
+                    v["model"] = serde_json::Value::String(fallback_model.to_string());
+                    if let Ok(new_bytes) = serde_json::to_vec(&v) {
+                        return new_bytes;
+                    }
+                }
+            }
+        }
+    }
+    body_bytes.to_vec()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,3 +217,21 @@ mod tests {
         assert_eq!(res2.status(), StatusCode::FORBIDDEN);
     }
 }
+    #[test]
+    fn test_rewrite_auto_model() {
+        let payload = b"{\"model\":\"auto\",\"messages\":[]}";
+        let rewritten = rewrite_auto_model(payload, "gemini/gemini-3.5-flash-lite");
+        let v: serde_json::Value = serde_json::from_slice(&rewritten).unwrap();
+        assert_eq!(v["model"], "gemini/gemini-3.5-flash-lite");
+
+        let payload_upper = b"{\"model\":\"AUTO\",\"messages\":[]}";
+        let rewritten_upper = rewrite_auto_model(payload_upper, "gemini/gemini-3.5-flash-lite");
+        let v_upper: serde_json::Value = serde_json::from_slice(&rewritten_upper).unwrap();
+        assert_eq!(v_upper["model"], "gemini/gemini-3.5-flash-lite");
+
+        let payload_other = b"{\"model\":\"gpt-4\",\"messages\":[]}";
+        let rewritten_other = rewrite_auto_model(payload_other, "gemini/gemini-3.5-flash-lite");
+        let v_other: serde_json::Value = serde_json::from_slice(&rewritten_other).unwrap();
+        assert_eq!(v_other["model"], "gpt-4");
+    }
+

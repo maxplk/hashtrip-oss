@@ -1,5 +1,15 @@
 use serde::{Deserialize, Serialize};
 
+const DEFAULT_SCAN_TIMEOUT_MS: u64 = 15;
+
+fn default_scan_timeout_ms() -> u64 {
+    std::env::var("HASHTRIP_SCAN_TIMEOUT_MS")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .filter(|&ms| ms > 0)
+        .unwrap_or(DEFAULT_SCAN_TIMEOUT_MS)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RoutePolicy {
     pub route_prefix: String,
@@ -12,7 +22,7 @@ impl Default for RoutePolicy {
         Self {
             route_prefix: "/v1/".to_string(),
             fail_closed: true,
-            scan_timeout_ms: 15,
+            scan_timeout_ms: default_scan_timeout_ms(),
         }
     }
 }
@@ -31,6 +41,21 @@ impl EdgeConfig {
             default_fail_closed,
             default_scan_timeout_ms,
         }
+    }
+
+    pub fn from_env() -> Self {
+        let fail_closed = std::env::var("HASHTRIP_FAIL_CLOSED")
+            .ok()
+            .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+            .unwrap_or(true);
+
+        let timeout_ms = std::env::var("HASHTRIP_SCAN_TIMEOUT_MS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .filter(|&ms| ms > 0)
+            .unwrap_or(15);
+
+        Self::new(fail_closed, timeout_ms)
     }
 
     pub fn add_route(&mut self, policy: RoutePolicy) {

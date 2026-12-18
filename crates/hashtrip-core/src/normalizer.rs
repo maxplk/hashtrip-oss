@@ -122,7 +122,6 @@ fn try_decode_hex(input: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     let mut out = Vec::with_capacity(hex_slice.len() / 2);
-    #[allow(clippy::chunks_exact_to_as_chunks)]
     for pair in hex_slice.chunks_exact(2) {
         let hi = hex_nibble(pair[0])?;
         let lo = hex_nibble(pair[1])?;
