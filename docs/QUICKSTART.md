@@ -1,3 +1,9 @@
+# See it in action in 10 seconds
+
+```bash
+cargo run -p hashtrip-edge --example live_demo
+```
+
 # HashTrip OSS Quickstart Guide
 
 Get HashTrip running locally in under 5 minutes using the built-in workspace test suites and components.
