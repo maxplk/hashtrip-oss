@@ -1,7 +1,5 @@
 [advisories]
-vulnerability = "deny"
-unmaintained = "warn"
-notice = "warn"
+unmaintained = "workspace"
 
 [bans]
 multiple-versions = "warn"
@@ -11,7 +9,9 @@ highlight = "all"
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-org = ["github.com/maxplk"]
+
+[sources.allow-org]
+github = ["maxplk"]
 
 [licenses]
 allow = [
@@ -19,9 +19,9 @@ allow = [
     "MIT",
     "ISC",
     "Unicode-DFS-2016",
+    "Unicode-3.0",
     "BSD-2-Clause",
     "BSD-3-Clause",
     "AGPL-3.0-only",
 ]
-copyleft = "allow"
 confidence-threshold = 0.8
