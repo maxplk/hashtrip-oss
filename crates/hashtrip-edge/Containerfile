@@ -1,0 +1,7 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY target/release/hashtrip-edge /usr/local/bin/hashtrip-edge
+ENV LISTEN_ADDR=127.0.0.1:9090
+ENTRYPOINT ["/usr/local/bin/hashtrip-edge"]
+
+

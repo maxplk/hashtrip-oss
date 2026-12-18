@@ -1,0 +1,9 @@
+/target/debug/
+/target/deps/
+/target/incremental/
+/.git/
+*.log
+.env*
+/tmp/
+.DS_Store
+
