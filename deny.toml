@@ -1,7 +1,7 @@
 [advisories]
 vulnerability = "deny"
-unmaintained = "warn"
-notice = "warn"
+unmaintained = "all"
+notice = "all"
 ignore = [
     "RUSTSEC-2026-0547",
     "RUSTSEC-2026-0548",
